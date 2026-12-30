@@ -1,4 +1,4 @@
-# Market Ledger 0.8.0
+# Market Ledger 0.8.2
 
 A WoW Forever addon for Auction House prices, crafting margins, and recipe tracking across professions.
 
@@ -6,13 +6,13 @@ A WoW Forever addon for Auction House prices, crafting margins, and recipe track
 
 From the project directory, run `.\Update-MarketLedger.ps1`. It locates WoW Forever and installs the addon to `_forever_/Interface/AddOns/MarketLedger/MarketLedger.toc`. You can pass `-GameFolder` to specify another Forever installation.
 
-Start WoW and check **Market Ledger** in the character screen's AddOns list. The updater copies addon files and preserves your saved prices, recipe status, settings, and queues.
+Start WoW and look for the gold coin next to **Market Ledger** in the character screen's AddOns list. The updater copies addon files and preserves your saved prices, recipe status, settings, and queues.
 
 ## Watch the market
 
 Hover over tabs and buttons such as **Watchlist**, **Craft profit**, and **Scan list** to see what they do.
 Hover over the sort button for definitions of **Price**, **Revenue**, **Batch profit**, and **Unit profit**. The Craft Profit panel shows how each is calculated.
-**Price each** shows the lowest scanned Auction House buyout per item. The **Price scan age** legend is at the bottom of both Watchlist and Craft Profit. Prices are green through 15 minutes, yellow through 1 hour, orange through 3 hours, and red after 3 hours. Gray means there is no scan. Hover over any item or reagent for its scan time, age, cheapest buyout, and available units. In Craft Profit, select a reagent to keep its scan details visible. The reagent list shows both the last scanned unit price and the current batch cost when enough fresh listings are available.
+**Price each** shows the lowest scanned Auction House buyout per item. The **Price scan age** legend is at the bottom of both Watchlist and Craft Profit. Prices are green through 15 minutes, yellow through 1 hour, orange through 3 hours, and red after 3 hours. Gray means there is no scan. Hover over any item or reagent for its scan time, age, cheapest buyout, and available units. In Craft Profit, select a reagent to keep its scan details visible. The reagent list shows the last scanned unit price and estimated batch cost when the scan found enough listings.
 
 The same age colors apply to **Price**, **Revenue**, **Batch profit**, and **Unit profit** in Craft Profit and Learned items. Profit uses the oldest scan among the finished item and its ingredients. Hover over a profit row for that timestamp.
 Use the mouse wheel over the item or recipe list, or drag the scrollbar next to the prices. **Prev** and **Next** jump a full page.
@@ -54,9 +54,9 @@ The same steps work for Alchemy and other supported professions. Open and sync e
 2. Use **Add recipe** to supply a missing recipe by output item ID or link, yield, and a comma-separated list of ingredient ID and quantity pairs. For example, `2447:2, 3371:1`. The entered recipe is used for that output item.
 3. Enter the number of crafts and click **Scan recipe** while the Auction House is open. The reagent list shows quantities and purchase costs, including vials and intermediate materials at Auction House prices.
    To price a whole recipe list, use **Scan list** at the far right of the action row. It scans outputs and ingredients for every recipe matching your profession, learning status, and search, including later pages. The button changes to **Stop** while a scan runs.
-4. The addon estimates proceeds at the finished item's lowest observed buyout, applies the faction cut, and subtracts the cost of buying the full reagent batch. It rounds the estimated fee up to a copper. If listings are missing, have insufficient quantity, or are more than 15 minutes old, refresh the recipe before using the estimate.
+4. The addon estimates proceeds at the finished item's lowest observed buyout, applies the faction cut, and subtracts the cost of buying the full reagent batch. It rounds the estimated fee up to a copper. Saved estimates use the same price-age colors, and the details show the oldest scan when it is more than 15 minutes old. Missing prices or insufficient listing quantities leave the profit blank.
 5. A successful sale refunds the listing deposit. When the client provides it, the window shows the estimated two-hour deposit for the batch. Enter any deposits already forfeited for this batch in **Lost deposits (c)** to include them in profit and break-even. For example, enter *250* for two silver and fifty copper.
-6. Choose **Batch profit** to sort by the total estimated profit for the batch or **Unit profit** to sort by the average per finished item. A recipe that makes two items per craft divides the batch profit by twice the number entered in **Crafts**. Unit profit is displayed to the nearest copper. Recipes with missing or stale prices appear last until you scan their ingredients and output.
+6. Choose **Batch profit** to sort by the total estimated profit for the batch or **Unit profit** to sort by the average per finished item. A recipe that makes two items per craft divides the batch profit by twice the number entered in **Crafts**. Unit profit is displayed to the nearest copper. Recipes without enough price data to estimate profit appear last.
 
 A scan is a snapshot of asking prices. Listing quantities and prices can change before you buy or sell. Market Ledger uses the minimum output when a recipe has a variable yield.
 

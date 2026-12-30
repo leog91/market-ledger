@@ -80,7 +80,7 @@ local function setStatus(message)
 end
 
 local priceBands = {
-    { untilAge = 900, label = "0-15 min", fresh = { 0.47, 0.87, 0.71 }, aged = { 0.34, 0.74, 0.51 } },
+    { untilAge = Market.FRESH_SECONDS, label = "0-15 min", fresh = { 0.47, 0.87, 0.71 }, aged = { 0.34, 0.74, 0.51 } },
     { untilAge = 3600, label = "15-60 min", fresh = { 1, 0.90, 0.48 }, aged = { 1, 0.77, 0.25 } },
     { untilAge = 10800, label = "1-3 hours", fresh = { 1, 0.66, 0.36 }, aged = { 0.97, 0.50, 0.22 } },
     { untilAge = 86400, label = "Over 3h", fresh = { 0.98, 0.43, 0.45 }, aged = { 0.85, 0.31, 0.38 } },
@@ -413,7 +413,7 @@ local function showRecipe(book, recipe, now)
     end
     local cut = Market.FACTION_CUT
     local lost = tonumber(controls.lost:GetText()) or 0
-    local result = Market.Estimate(book, recipe, readBatch(), cut, lost, now)
+    local result = Market.Estimate(book, recipe, readBatch(), cut, lost)
     local output = quoteFor(book, recipe.output)
     local outputAt = output and output.at
     local deposit
@@ -432,7 +432,11 @@ local function showRecipe(book, recipe, now)
             pricedMoney(result.breakEven, result.costAt, now), money(deposit)),
     }, "\n"))
     showMaterials(controls, recipe, result.lines, book, now)
-    controls.detailNote:SetText(result.note or "Profit assumes the batch sells. A successful sale refunds the listing deposit.")
+    local note = result.note
+    if result.profitAt and now - result.profitAt > Market.FRESH_SECONDS then
+        note = "Saved estimate  |  Oldest scan: " .. scanTime(result.profitAt, now)
+    end
+    controls.detailNote:SetText(note or "Profit assumes the batch sells. A successful sale refunds the listing deposit.")
 end
 
 local sortLabels = {
@@ -564,7 +568,7 @@ local function render()
             local quote = quoteFor(book, id)
             local price = quote and quote.price
             local revenue = price and (price - Market.SaleFee(price, Market.FACTION_CUT))
-            local estimate = (showProfit or learnedItems) and Market.Estimate(book, data, batch, Market.FACTION_CUT, lost, now)
+            local estimate = (showProfit or learnedItems) and Market.Estimate(book, data, batch, Market.FACTION_CUT, lost)
             local entry = {
                 id = id, key = key, name = name, herb = herb, requirement = requirement,
                 price = price, revenue = revenue, learned = learned, quote = quote,

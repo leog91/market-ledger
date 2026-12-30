@@ -87,19 +87,14 @@ function Market.BuyCost(quote, quantity)
     return nil, "need more listing depth"
 end
 
-function Market.Estimate(book, recipe, crafts, cut, lostDeposit, now)
+function Market.Estimate(book, recipe, crafts, cut, lostDeposit)
     local output = book[recipe.output] and book[recipe.output].quote
     local result = { lines = {}, quantity = recipe.yield * crafts }
     local costs, missing, oldestCost = 0, false, nil
     for _, reagent in ipairs(recipe.reagents) do
         local quote = book[reagent.id] and book[reagent.id].quote
         local quantity = reagent.count * crafts
-        local cost, reason
-        if quote and now - quote.at > Market.FRESH_SECONDS then
-            reason = "refresh needed"
-        else
-            cost, reason = Market.BuyCost(quote, quantity)
-        end
+        local cost, reason = Market.BuyCost(quote, quantity)
         result.lines[#result.lines + 1] = {
             id = reagent.id, quantity = quantity, cost = cost, reason = reason,
         }
@@ -117,8 +112,6 @@ function Market.Estimate(book, recipe, crafts, cut, lostDeposit, now)
         result.breakEven = nil
     elseif not output then
         result.note = "Scan the recipe to get a sale price."
-    elseif now - output.at > Market.FRESH_SECONDS then
-        result.note = "Refresh the recipe to update the sale price."
     elseif not output.price then
         result.note = "No finished-item buyout found."
     else
@@ -132,6 +125,6 @@ function Market.Estimate(book, recipe, crafts, cut, lostDeposit, now)
             result.profitAt = math.min(output.at, oldestCost or output.at)
         end
     end
-    if missing and not result.note then result.note = "See the reagent list for missing or stale prices." end
+    if missing and not result.note then result.note = "See the reagent list for missing prices or quantities." end
     return result
 end
