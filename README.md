@@ -6,7 +6,7 @@ A WoW Forever addon for Auction House prices, crafting margins, and recipe track
 
 From the project directory, run `.\Update-MarketLedger.ps1`. It locates WoW Forever and installs the addon to `_forever_/Interface/AddOns/MarketLedger/MarketLedger.toc`. You can pass `-GameFolder` to specify another Forever installation.
 
-Start WoW and look for the gold coin next to **Market Ledger** in the character screen's AddOns list. The updater copies addon files and preserves your saved prices, recipe status, settings, and queues.
+Start WoW and look for the gold coin next to **Market Ledger** in the character screen's AddOns list. The updater copies the addon files and this README into the installed addon folder. Your saved prices, recipe status, settings, and queues live in WoW's SavedVariables folder.
 
 ## Watch the market
 

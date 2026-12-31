@@ -31,19 +31,19 @@ $luaFiles = @(
 if ($luaFiles.Count -eq 0) {
     throw 'The Market Ledger manifest must list its Lua files.'
 }
-$files = $luaFiles + @('README.md', 'MarketLedger.toc')
-foreach ($file in $files) {
-    if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $file) -PathType Leaf)) {
+$sourceFiles = @($luaFiles | ForEach-Object { Join-Path $sourceRoot $_ })
+$sourceFiles += $manifest, (Join-Path $PSScriptRoot 'README.md')
+foreach ($file in $sourceFiles) {
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
         throw "Missing source file: $file"
     }
 }
 
 New-Item -ItemType Directory -Path $target -Force | Out-Null
-foreach ($file in $files) {
-    $original = Join-Path $sourceRoot $file
-    $installed = Join-Path $target $file
-    Copy-Item -LiteralPath $original -Destination $installed -Force
-    if ((Get-FileHash -LiteralPath $original).Hash -ne (Get-FileHash -LiteralPath $installed).Hash) {
+foreach ($file in $sourceFiles) {
+    $installed = Join-Path $target (Split-Path -Leaf $file)
+    Copy-Item -LiteralPath $file -Destination $installed -Force
+    if ((Get-FileHash -LiteralPath $file).Hash -ne (Get-FileHash -LiteralPath $installed).Hash) {
         throw "Installed file does not match the source: $file"
     }
 }
