@@ -72,6 +72,39 @@ Addon.Fish = {
     [13890] = "Plated Armorfish", [251524] = "Whimsyfin",
 }
 
+-- Trophy fish, uncommon fish, and other direct catches. Cooking keeps its own fish list.
+Addon.FishingExtras = {
+    [6292] = "10 Pound Mud Snapper", [6294] = "12 Pound Mud Snapper", [6295] = "15 Pound Mud Snapper",
+    [6309] = "17 Pound Catfish", [6310] = "19 Pound Catfish", [6311] = "22 Pound Catfish",
+    [6363] = "26 Pound Catfish", [6364] = "32 Pound Catfish",
+    [13876] = "40 Pound Yellowtail", [13877] = "47 Pound Yellowtail", [13878] = "53 Pound Yellowtail",
+    [13879] = "59 Pound Yellowtail", [13880] = "68 Pound Yellowtail",
+    [13882] = "42 Pound Redgill", [13883] = "45 Pound Redgill", [13884] = "49 Pound Redgill",
+    [13885] = "34 Pound Redgill", [13886] = "37 Pound Redgill", [13887] = "52 Pound Redgill",
+    [13901] = "15 Pound Salmon", [13902] = "18 Pound Salmon", [13903] = "22 Pound Salmon",
+    [13904] = "25 Pound Salmon", [13905] = "29 Pound Salmon", [13906] = "32 Pound Salmon",
+    [13907] = "7 Pound Lobster", [13908] = "9 Pound Lobster", [13909] = "12 Pound Lobster",
+    [13910] = "15 Pound Lobster", [13911] = "19 Pound Lobster", [13912] = "21 Pound Lobster",
+    [13913] = "22 Pound Lobster", [13914] = "70 Pound Mightfish", [13915] = "85 Pound Mightfish",
+    [13916] = "92 Pound Mightfish", [13917] = "103 Pound Mightfish",
+    [6360] = "Steelscale Crushfish", [19808] = "Rockhide Strongfish",
+    [6643] = "Bloated Brilliant Smallfish", [6644] = "Bloated Mackerel", [6645] = "Bloated Mud Snapper",
+    [6647] = "Bloated Bristle Whisker Catfish", [8366] = "Bloated Mithril Head Trout",
+    [13881] = "Bloated Redgill", [13891] = "Bloated Whitescale Salmon",
+    [21162] = "Bloated Oily Blackmouth", [21163] = "Bloated Firefin Snapper",
+    [21164] = "Bloated Rockscale Cod", [21243] = "Bloated Glossy Mightfish",
+    [6458] = "Oil Covered Fish", [7973] = "Big-mouth Clam", [7070] = "Elemental Water", [7079] = "Globe of Water",
+    [7080] = "Essence of Water", [3820] = "Stranglekelp", [8350] = "The 1 Ring",
+    [6351] = "Dented Crate", [6352] = "Waterlogged Crate", [6357] = "Sealed Crate", [13874] = "Heavy Crate",
+    [20708] = "Tightly Sealed Trunk", [21113] = "Watertight Trunk", [21150] = "Iron Bound Trunk",
+    [21228] = "Mithril Bound Trunk", [6356] = "Battered Chest", [20709] = "Rumsey Rum Light",
+}
+
+Addon.BoundFishingCatches = {
+    [6643] = true, [6645] = true, [6647] = true, [8366] = true, [13881] = true, [13891] = true,
+    [21162] = true, [21163] = true, [21164] = true, [21243] = true,
+}
+
 Addon.CookingIngredients = {
     [2678] = "Mild Spices", [2692] = "Hot Spices", [3713] = "Soothing Spices",
     [159] = "Refreshing Spring Water", [1468] = "Murloc Fin", [12037] = "Mystery Meat",
@@ -241,7 +274,7 @@ function Addon.ItemName(id)
         C_Item.RequestLoadItemDataByID(id)
     end
     local starter = Addon.StarterRecipes[id]
-    return Addon.Herbs[id] or Addon.Consumables[id] or Addon.Fish[id] or Addon.CookingIngredients[id]
+    return Addon.Herbs[id] or Addon.Consumables[id] or Addon.Fish[id] or Addon.FishingExtras[id] or Addon.CookingIngredients[id]
         or Addon.TransmuteItems[id] or (starter and starter.name) or fallbackNames[id] or ("Item #" .. id)
 end
 
@@ -252,7 +285,9 @@ end
 function Addon.AlchemyGroup(id, recipe)
     recipe = recipe or MarketLedgerDB.recipes[id] or Addon.StarterRecipes[id]
     if recipe and recipe.group == "meals" or Addon.Fish[id] or Addon.CookingIngredients[id] then return end
-    if Addon.TransmuteItems[id] or recipe and recipe.group == "transmutes" then return "transmutes" end
+    if Addon.TransmuteItems[id] or recipe and (recipe.group == "transmutes" or (recipe.name or ""):find("^Transmute:")) then
+        return "transmutes"
+    end
     if not Addon.Consumables[id] and not recipe and not MarketLedgerDB.pins[id] then return end
     local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
     local kinds = Enum.ItemConsumableSubclass
@@ -261,7 +296,7 @@ function Addon.AlchemyGroup(id, recipe)
         if subclassID == kinds.Elixir then return "elixirs" end
         if subclassID == kinds.Flasksphials then return "flasks" end
     end
-    local name = Addon.Consumables[id]
+    local name = Addon.Consumables[id] or (recipe and recipe.name)
     if name then
         if name:find("Potion", 1, true) then return "potions" end
         if name:find("Elixir", 1, true) then return "elixirs" end
@@ -345,7 +380,6 @@ function Addon.SaveManualRecipe(output, yield, ingredients, group)
     record.yield = yield
     record.profession = group == "meals" and 185 or 171
     MarketLedgerDB.recipes[output] = record
-    MarketLedgerDB.hidden[output] = nil
     recipeCache, usesCache = nil, {}
     return record
 end

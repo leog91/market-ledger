@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Market Ledger
 ## Notes: Auction House prices, history, and crafting margins for WoW Forever.
-## Version: 0.8.2
+## Version: 0.9.3
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 ## SavedVariables: MarketLedgerDB
 

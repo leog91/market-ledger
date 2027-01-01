@@ -4,6 +4,8 @@ Addon.Market = Market
 Market.FRESH_SECONDS = 900
 Market.HISTORY_DAYS = 90
 Market.FACTION_CUT = 5
+local DAY_SECONDS = 86400
+local HOUR_SECONDS = 3600
 
 function Market.SaleFee(gross, cut)
     return math.ceil(gross * cut / 100)
@@ -30,10 +32,18 @@ function Market.GetBook()
     return book
 end
 
+function Market.PriceQuote(item)
+    if not item then return end
+    local detail, quick = item.quote, item.quick
+    if quick and (not detail or quick.at > detail.at) then return quick end
+    return detail
+end
+
 function Market.LastScanAt(book)
     local latest
     for _, item in pairs(book) do
-        local timestamp = item.quote and item.quote.at
+        local quote = Market.PriceQuote(item)
+        local timestamp = quote and quote.at
         if timestamp and (not latest or timestamp > latest) then latest = timestamp end
     end
     return latest
@@ -53,20 +63,58 @@ function Market.Snapshot(tiers, complete, commodity, now)
     }
 end
 
+local function saveRecentPrice(item, quote, oldestHour)
+    if not quote or not quote.price then return end
+    local hour = math.floor(quote.at / HOUR_SECONDS)
+    if hour < oldestHour then return end
+    item.recentPrices = item.recentPrices or {}
+    local previous = item.recentPrices[hour]
+    if not previous or previous.at < quote.at then
+        item.recentPrices[hour] = { at = quote.at, price = quote.price }
+    end
+end
+
 function Market.Store(book, itemID, quote)
     local item = book[itemID] or { history = {} }
     book[itemID] = item
-    item.quote = quote
-    local day = math.floor(quote.at / 86400)
+    local previous
+    if quote.quick then
+        previous, item.quick = item.quick, quote
+    else
+        previous, item.quote = item.quote, quote
+    end
+    local oldestHour = math.floor((Market.PriceQuote(item).at - 2 * DAY_SECONDS) / HOUR_SECONDS)
+    saveRecentPrice(item, previous, oldestHour)
+    saveRecentPrice(item, quote, oldestHour)
+    for hour in pairs(item.recentPrices or {}) do
+        if hour < oldestHour then item.recentPrices[hour] = nil end
+    end
+    local day = math.floor(quote.at / DAY_SECONDS)
     if quote.price then item.history[day] = quote.price end
     for savedDay in pairs(item.history) do
         if savedDay <= day - Market.HISTORY_DAYS then item.history[savedDay] = nil end
     end
 end
 
+function Market.PriceDayBaseline(item, quote, now)
+    local cutoff = now - DAY_SECONDS
+    if not item or not quote or not quote.price or quote.at <= cutoff then return end
+    local baseline
+    local function consider(sample)
+        if sample and sample.price and sample.at <= cutoff and sample.at >= cutoff - DAY_SECONDS
+            and (not baseline or sample.at > baseline.at) then
+            baseline = sample
+        end
+    end
+    consider(item.quote)
+    consider(item.quick)
+    for _, sample in pairs(item.recentPrices or {}) do consider(sample) end
+    return baseline
+end
+
 function Market.GetHistory(item, days, now)
     local points = {}
-    local today = math.floor(now / 86400)
+    local today = math.floor(now / DAY_SECONDS)
     for day = today - days + 1, today do
         local price = item and item.history[day]
         if price then points[#points + 1] = { day = day, price = price } end

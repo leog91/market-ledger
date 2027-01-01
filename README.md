@@ -1,4 +1,4 @@
-# Market Ledger 0.8.2
+# Market Ledger 0.9.3
 
 A WoW Forever addon for Auction House prices, crafting margins, and recipe tracking across professions.
 
@@ -11,25 +11,41 @@ Start WoW and look for the gold coin next to **Market Ledger** in the character 
 ## Watch the market
 
 Hover over tabs and buttons such as **Watchlist**, **Craft profit**, and **Scan list** to see what they do.
-Hover over the sort button for definitions of **Price**, **Revenue**, **Batch profit**, and **Unit profit**. The Craft Profit panel shows how each is calculated.
-**Price each** shows the lowest scanned Auction House buyout per item. The **Price scan age** legend is at the bottom of both Watchlist and Craft Profit. Prices are green through 15 minutes, yellow through 1 hour, orange through 3 hours, and red after 3 hours. Gray means there is no scan. Hover over any item or reagent for its scan time, age, cheapest buyout, and available units. In Craft Profit, select a reagent to keep its scan details visible. The reagent list shows the last scanned unit price and estimated batch cost when the scan found enough listings.
+Hover over the sort button for definitions of **Price**, **Revenue**, **Batch profit**, and **Unit profit**. **Profit help** below the Craft Profit results shows how each is calculated.
+**Lowest** shows the lowest scanned Auction House buyout per item. The **Price scan age** legend is at the bottom of both Watchlist and Craft Profit. Prices are green through 15 minutes, yellow through 1 hour, orange through 3 hours, and red after 3 hours. Gray means there is no scan. Hover over any item or reagent for its scan time, age, cheapest buyout, and available units. In Craft Profit, select a reagent to keep its scan details visible. The reagent list shows the last scanned unit price and estimated batch cost when the scan found enough listings.
 
 The same age colors apply to **Price**, **Revenue**, **Batch profit**, and **Unit profit** in Craft Profit and Learned items. Profit uses the oldest scan among the finished item and its ingredients. Hover over a profit row for that timestamp.
 Use the mouse wheel over the item or recipe list, or drag the scrollbar next to the prices. **Prev** and **Next** jump a full page.
 
 1. Click the gold coin on the minimap or type `/marketledger`. Right-click the minimap button to pick an icon, or drag it around the minimap with the left mouse button to save a new position. At the Auction House you can also click **Market Ledger** beside the auction window.
 2. Scan at your faction's Auction House. Market Ledger stores scans under your faction and uses the 5% faction sale cut for profit estimates.
-3. Use **Plants**, **Alchemy**, **Cooking**, or **All items**. Alchemy has potion, elixir, flask, and transmute filters. Cooking has fish, meals, and ingredients. **Scan all** refreshes every tracked item, including pins. **Scan list** refreshes the current category, subtype, and search results. **Scan item** refreshes just the selected item.
-4. Select an item to see its lowest scanned buyout history. Click **30 days** to switch between 30 and 90 days. The chart uses the latest scan with a buyout on each UTC day. Prices are saved locally by market and there is no historical backfill.
+3. Use **Plants**, **Fishing**, **Alchemy**, **Cooking**, and **All items** at the top of Watchlist. Alchemy and Cooking include finished items from the bundled recipe catalog and have narrower filters for flasks, meals, and more. **Scan all** refreshes tracked items, including pins. **Scan list** refreshes the current category, subtype, and search results. **Scan item** refreshes just the selected item.
+4. Select an item in Watchlist or a recipe in Craft Profit to see the same item price history panel, including in Favorites. For recipes the chart shows the finished item's price. Click **30 days** to switch between 30 and 90 days. The horizontal axis uses UTC dates. Hover over a point for its date and unit buyout. Each point uses the latest scan with a buyout on that UTC day. Prices are saved locally by market and there is no historical backfill.
    The top-right timestamp is the most recent check for any tracked item in your market. The selected item's quote shows its own scan time and age.
-5. A plant's **Farm** line appears directly under its name and stays visible while the scan queue is open. **Used in recipes** shows the finished items and their latest unit buyouts from the bundled relationships and your saved recipes. **Scan uses** refreshes those outputs together.
-6. The default **Requirement** sort shows highest Herbalism skill for plants and highest required character level for other items. **All items** groups plants before other items in this sort. Use the sort menu to choose Price or Revenue per item, in either direction. Revenue is the estimated sale price after the 5% cut.
+5. A plant's **Farm** line appears directly under its name and stays visible while the scan queue is open. **Used in recipes** shows the finished items and their latest unit buyouts from the bundled relationships and your saved recipes. Click a finished item to open its price history, or use **Scan uses** to refresh those outputs together. **Back to selection** returns to the ingredient you were viewing.
+6. The default **Requirement** sort shows highest Herbalism skill for plants and highest required character level for other items. **All items** groups plants before other items in this sort. Use the sort menu to order by lowest price, average price, available units, or revenue in either direction. Revenue is the estimated sale price after the 5% cut.
 7. Hover over an item row, the selected item's name or icon, or a finished item under **Used in recipes** to see WoW's item tooltip. Use **Link to chat** on the selected item or Shift-click an item to insert its clickable link in the chat input. Press Enter when you're ready to share it.
+
+## Quick prices and listing quantities
+
+- At the Auction House, click **Quick prices** to refresh the lowest buyouts and total listed quantities for the current Watchlist or Favorites, including later pages. The button respects the current filters. Quick quotes update price history. The chart always shows the lowest buyout.
+- **Lowest**, **Avg each**, and **Units** are visible together in Watchlist and Favorites. **Avg each** uses the cheapest detailed listings for the chosen quantity, and shows a dash if there is insufficient detail. A plus after the units means the scan saw at least that many. Detailed Watchlist scans and their queue actions use the chosen quantity.
+- Enter a quantity beside **Min units** and press Enter to turn on the filter. It shows items whose latest scan saw at least that many units. Click **Min units: On** to turn the filter off and keep the average column for that quantity. Market Ledger remembers the quantity between sessions.
+- An arrow by **Lowest** compares the latest price with the most recent scan at or before 24 hours ago, up to 48 hours old. An unchanged price or missing comparison leaves the arrow blank. Hover over a row to see the comparison price and timestamp. The rolling comparison stores at most one observation per hour for roughly two days per item, separately from the daily chart.
+- Quick quantities can include your own listings. Detailed scans exclude your listings and store the quantities available at each price. Craft Profit uses its own detailed scan timestamps and costs, including when a quick quote is newer.
+
+## Track favorite items
+
+Click the star by any item, recipe, or reagent to toggle its favorite status. A gold star marks a favorite. The **Favorites** button stays beside **Watchlist** and **Craft profit**. From Watchlist, click **Favorites** and select an item to see its saved price chart. Click **Scan list** at the Auction House to refresh the shortlist, or use **Queue current list** to scan it later.
+
+Click **Favorites: On** to return to the previous list in either view. To take an item off the shortlist, click **Unfavorite**, its star, or **Remove favorite** in the Watchlist favorites. Click **Removed favorites** in the header to find and restore it by name. The catalog and price history stay available. Items hidden by older versions are visible again and listed under **Removed favorites** unless already favorited.
+
+Open **Craft Profit → Favorites** to compare recipes that make your favorite items. It starts with all professions and sorts by highest **Unit profit**. **Scan list** refreshes the matching recipe outputs and ingredients at the Auction House. Recipes that make the same item share its star and each appear separately. Recipes without a separate item, such as direct enchants, have their own star and their scans cover the ingredients.
 
 ## Queue scans for later
 
-1. Click **Scan queue** in the header. Add the Cooking or Alchemy watchlist, your current filtered list, or the selected item or recipe. Filters and craft quantities are captured when you add a group.
-2. Open the Auction House and click **Run queue**. Groups run in order, and a shared item is scanned once using the largest quantity requested by any group. You can scroll, change filters, and inspect items while the scan runs.
+1. Click **Queue list** or **Queue selected** in the header from anywhere to save a detailed scan of the current list, item, or recipe. For a quick Watchlist or Favorites scan, open **Scan queue** and click **Queue quick prices**. The queue also has shortcuts for Cooking and Alchemy. Filters and quantities are captured when you add a group.
+2. Open the Auction House and click **Run queue**. Groups run in order. When an item is queued for both modes, the detailed scan takes priority and uses the largest requested batch quantity. You can scroll, change filters, and inspect items while a scan runs.
 3. Use **Stop** to interrupt the current scan. Queue entries are saved by market for reuse and can be removed with **Remove last** or **Clear queue**.
 
 WoW saves the addon database in `_forever_/WTF/Account/<account>/SavedVariables/MarketLedger.lua`. It includes the latest scan and up to 90 days of daily price history per item, recipe status, settings, and saved scan queues.
@@ -60,7 +76,7 @@ The same steps work for Alchemy and other supported professions. Open and sync e
 
 A scan is a snapshot of asking prices. Listing quantities and prices can change before you buy or sell. Market Ledger uses the minimum output when a recipe has a variable yield.
 
-The recipe catalog is a snapshot extracted from the factual fields in the installed Craft Ladder 1.14.1 data set, built from Forever client build 1.60.2.71567 and supplemented with skill requirements. Some game records may be unavailable to players or lack a verified required skill. Recipes with no separate item output, such as direct enchants, can show ingredient costs. The Fish view covers commonly traded catches, including Whimsyfin.
+The recipe catalog is a snapshot extracted from the factual fields in the installed Craft Ladder 1.14.1 data set, built from Forever client build 1.60.2.71567 and supplemented with skill requirements. Some game records may be unavailable to players or lack a verified required skill. Recipes with no separate item output, such as direct enchants, can show ingredient costs. Fishing includes regular fish, trophy and bloated fish, and direct catches such as clams and wreckage containers. Quest-only fish stay out of the list. Known bind-on-pickup catches are visible and skipped by Auction House scans. The list is based on available published catch records.
 
 ## References
 
@@ -72,4 +88,5 @@ The recipe catalog is a snapshot extracted from the factual fields in the instal
 - [Alchemy and transmute recipes](https://www.method.gg/wow-forever/all-alchemy-recipes-and-best-alchemy-consumables-in-wow-forever), [raid consumable reagent changes](https://wowfwiki.com/wiki/Raid_consumables), and [cooking recipes](https://www.zockify.com/forever/professions/cooking/recipes/)
 - [Craft Ladder recipe data source](https://www.curseforge.com/wow/addons/craftladder)
 - [Forever fish directory](https://oldtown.exchange/items.html) and [Whimsyfin](https://www.wowhead.com/forever/item=251524/whimsyfin)
+- [Forever Fishing Co. catch index](https://foreverfishing.co/?view=fish), [WowSeer Fishing guide](https://wowseer.gg/guides/fishing), and [WOWF.IO Fishing catches](https://wowf.io/en/professions/fishing/catch)
 - [Starter recipes and item IDs](https://db.icy-veins.com/wow-forever/items/13510) · [Greater Mana Potion](https://db.icy-veins.com/wow-forever/items/6149) · [Elixir of Minor Defense](https://db.icy-veins.com/wow-forever/items/5997)
